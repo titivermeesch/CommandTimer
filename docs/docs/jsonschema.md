@@ -35,6 +35,7 @@ following this JSON schema
 | `interval`    | Defined the iteration interval between each command when the execution iterates over all users  | [Interval](#interval)                    |
 | `delay`       | Individual command delay used with the `ORDERED` [execution mode](configuration/commands#execution-modes) | [Interval](#interval)                    |
 | `description` | Optional description or notes for the command                                                  | `string`                                 |
+| `silent`      | Hide the command feedback from operators. See [silent commands](configuration/commands#silent-commands) | `boolean`                                |
 
 ## Interval
 
