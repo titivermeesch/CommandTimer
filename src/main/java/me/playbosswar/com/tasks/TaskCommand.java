@@ -8,6 +8,7 @@ public class TaskCommand {
     private TaskInterval interval;
     private TaskInterval delay;
     private String description = "";
+    private boolean silent = false;
 
     public TaskCommand(String command, Gender gender) {
         this.command = command;
@@ -85,5 +86,13 @@ public class TaskCommand {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public boolean isSilent() {
+        return silent;
+    }
+
+    public void toggleSilent() {
+        this.silent = !this.silent;
     }
 }

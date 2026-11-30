@@ -81,6 +81,7 @@ public class EditCommandMenu implements InventoryProvider {
         });
         contents.set(1, 3, clickableDescriptionItem);
 
+        int nextSlot = 4;
         if (!taskCommand.getGender().equals(Gender.CONSOLE)) {
             ItemStack intervalItem = Items.generateItem(LanguageKey.TASK_INTERVAL_ITEM_TITLE, XMaterial.CLOCK,
                     languageManager.getList(LanguageKey.COMMAND_INTERVAL_LORE, taskCommand.getInterval().toString())
@@ -89,7 +90,7 @@ public class EditCommandMenu implements InventoryProvider {
                     e -> new EditIntervalMenu(task, taskCommand.getInterval(),
                             ev -> new EditCommandMenu(task, taskCommand).INVENTORY.open(player)).INVENTORY
                             .open(player));
-            contents.set(1, 4, clickableIntervalItem);
+            contents.set(1, nextSlot++, clickableIntervalItem);
         }
 
         if (task.getCommandExecutionMode().equals(CommandExecutionMode.ORDERED)) {
@@ -100,13 +101,19 @@ public class EditCommandMenu implements InventoryProvider {
                     e -> new EditIntervalMenu(task, taskCommand.getDelay(),
                             ev -> new EditCommandMenu(task, taskCommand).INVENTORY.open(player)).INVENTORY
                             .open(player));
+            contents.set(1, nextSlot++, clickableDelayItem);
+        }
 
-            // Calculate position for item
-            if (!taskCommand.getGender().equals(Gender.CONSOLE)) {
-                contents.set(1, 5, clickableDelayItem);
-            } else {
-                contents.set(1, 4, clickableDelayItem);
-            }
+        if (!taskCommand.getGender().equals(Gender.CONSOLE_PROXY)) {
+            ItemStack silentItem = Items.getToggleItem(LanguageKey.SILENT_COMMAND_TITLE,
+                    languageManager.getList(LanguageKey.SILENT_COMMAND_LORE).toArray(new String[] {}),
+                    taskCommand.isSilent());
+            ClickableItem clickableSilentItem = ClickableItem.of(silentItem, e -> {
+                taskCommand.toggleSilent();
+                task.storeInstance();
+                this.INVENTORY.open(player);
+            });
+            contents.set(1, nextSlot, clickableSilentItem);
         }
 
         contents.set(2, 8, ClickableItem.of(Items.getBackItem(),

@@ -158,6 +158,7 @@ public class TasksManager {
                     .command(taskCommand.getCommand())
                     .gender(taskCommand.getGender())
                     .interval(taskCommand.getInterval())
+                    .silent(taskCommand.isSilent())
                     .executionCounter(count -> executionsSinceLastSync++);
 
             if (task.hasCondition()) {

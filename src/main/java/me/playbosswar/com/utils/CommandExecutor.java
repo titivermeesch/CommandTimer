@@ -32,6 +32,7 @@ public class CommandExecutor {
         private final Function<OfflinePlayer, Boolean> conditionChecker;
         private final Runnable onExecution;
         private final Consumer<Integer> executionCounter;
+        private final boolean silent;
 
         private ExecutionContext(Builder builder) {
             this.command = builder.command;
@@ -41,6 +42,7 @@ public class CommandExecutor {
             this.conditionChecker = builder.conditionChecker;
             this.onExecution = builder.onExecution;
             this.executionCounter = builder.executionCounter;
+            this.silent = builder.silent;
         }
 
         public static class Builder {
@@ -51,6 +53,7 @@ public class CommandExecutor {
             private Function<OfflinePlayer, Boolean> conditionChecker;
             private Runnable onExecution;
             private Consumer<Integer> executionCounter;
+            private boolean silent;
 
             public Builder command(String command) {
                 this.command = command;
@@ -84,6 +87,11 @@ public class CommandExecutor {
 
             public Builder executionCounter(Consumer<Integer> executionCounter) {
                 this.executionCounter = executionCounter;
+                return this;
+            }
+
+            public Builder silent(boolean silent) {
+                this.silent = silent;
                 return this;
             }
 
@@ -124,7 +132,7 @@ public class CommandExecutor {
 
         String command = context.command;
         CommandTimerPlugin.getScheduler().runTask(() -> {
-            Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), PAPIHook.parsePAPI(command, null));
+            dispatchAsConsoleSender(context, PAPIHook.parsePAPI(command, null));
             if (context.executionCounter != null) {
                 context.executionCounter.accept(1);
             }
@@ -173,7 +181,7 @@ public class CommandExecutor {
     private static void runForPlayer(Player p, String command, ExecutionContext context) {
         String parsedCommand = PAPIHook.parsePAPI(command, p);
         CommandTimerPlugin.getScheduler().runTask(() -> {
-            boolean executed = p.performCommand(parsedCommand);
+            boolean executed = performAsPlayer(context, p, parsedCommand);
 
             if (!executed) {
                 String errorMessage = new StringEnhancer("Failed to execute command {command}").add("command", command)
@@ -221,7 +229,7 @@ public class CommandExecutor {
 
                 if (delayedExecutions) {
                     CommandTimerPlugin.getScheduler().runTaskLater(() -> {
-                        p.performCommand(PAPIHook.parsePAPI(command, p));
+                        performAsPlayer(context, p, PAPIHook.parsePAPI(command, p));
                         if (context.executionCounter != null) {
                             context.executionCounter.accept(1);
                         }
@@ -231,7 +239,7 @@ public class CommandExecutor {
                     }, (20L * i * context.interval.toSeconds()) + 1);
                 } else {
                     CommandTimerPlugin.getScheduler().runTask(() -> {
-                        p.performCommand(PAPIHook.parsePAPI(command, p));
+                        performAsPlayer(context, p, PAPIHook.parsePAPI(command, p));
                         if (context.executionCounter != null) {
                             context.executionCounter.accept(1);
                         }
@@ -276,7 +284,7 @@ public class CommandExecutor {
 
             if (delayedExecutions) {
                 CommandTimerPlugin.getScheduler().runTaskLater(() -> {
-                    Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), PAPIHook.parsePAPI(command, p));
+                    dispatchAsConsoleSender(context, PAPIHook.parsePAPI(command, p));
                     if (context.executionCounter != null) {
                         context.executionCounter.accept(1);
                     }
@@ -286,7 +294,7 @@ public class CommandExecutor {
                 }, (20L * i * context.interval.toSeconds()) + 1);
             } else {
                 CommandTimerPlugin.getScheduler().runTask(() -> {
-                    Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), PAPIHook.parsePAPI(command, p));
+                    dispatchAsConsoleSender(context, PAPIHook.parsePAPI(command, p));
                     if (context.executionCounter != null) {
                         context.executionCounter.accept(1);
                     }
@@ -363,7 +371,7 @@ public class CommandExecutor {
         }
 
         CommandTimerPlugin.getScheduler().runTask(() -> {
-            Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), parsedCommand);
+            dispatchAsConsoleSender(context, parsedCommand);
             if (context.executionCounter != null) {
                 context.executionCounter.accept(1);
             }
@@ -401,5 +409,15 @@ public class CommandExecutor {
         }
         return true;
     }
-}
 
+    private static void dispatchAsConsoleSender(ExecutionContext context, String command) {
+        SilentCommandFeedback.run(context.silent,
+                () -> Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(), command));
+    }
+
+    private static boolean performAsPlayer(ExecutionContext context, Player player, String command) {
+        boolean[] executed = new boolean[1];
+        SilentCommandFeedback.run(context.silent, () -> executed[0] = player.performCommand(command));
+        return executed[0];
+    }
+}

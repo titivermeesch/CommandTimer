@@ -67,6 +67,8 @@
   "reset_command_index_lore": "\n&7CommandTimer keeps track of the last executed command when\n&7the execution mode is INTERVAL or ORDERED.\n&7Resetting this value will start the command execution\n&7from the beginning.\n\n&aLeft-Click to reset",
   "command_delay_title": "&bDelay",
   "command_delay_lore": "\n&7Adding a delay command allows you to add a pause after the command\n&7before the next command in the task will be executed.\n&7This only works when your execution mode is ORDERED\n\n&7Current: &e$1",
+  "silent_command_title": "&bSilent",
+  "silent_command_lore": "\n&7If enabled, the command's feedback is not\n&7broadcast to operators (e.g. \"[Server: Gave 1\n&7[Diamond] to Steve]\") and the executing\n&7player does not see it either.\n&7The server log still records it.",
   "change_command": "&bChange command",
   "task_execution_limit_gui_title": "&9&lTask execution limit",
   "task_execution_limit_title": "&bLimit",
