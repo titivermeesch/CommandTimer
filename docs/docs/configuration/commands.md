@@ -66,3 +66,18 @@ Let's say you have this:
 
 The first command will be executed according to the configuration of the task. The second command will be executed after
 5 seconds and the 3rd command after 15 seconds (it will wait for the second command to execute before counting down).
+
+## Silent commands
+
+Vanilla commands like `/give` normally announce their result to every online operator, for example
+`[Server: Gave 1 [Diamond] to Steve]`. Enabling the silent toggle on a command hides that message for this command only,
+without changing `broadcast-console-to-ops` or any gamerule permanently.
+
+While the command runs, CommandTimer briefly turns off the `sendCommandFeedback` gamerule and restores it right after.
+This means that:
+
+- Operators do not see the command output in their chat
+- With the `PLAYER` and `OPERATOR` genders, the executing player does not see the command feedback either
+- The command is still written to the server log
+
+This option is available for all genders except `CONSOLE_PROXY`, since those commands run on the proxy.
